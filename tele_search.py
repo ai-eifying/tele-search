@@ -124,10 +124,12 @@ def export_chat(chat_id, output_path, include_all=True, with_content=True, raw=T
         args.append("--with-content")
     if raw:
         args.append("--raw")
-    if after_id > 0:
-        args.extend(["-T", "id", "-i", str(after_id + 1), "999999999"])
+    if after_id > 0 and limit > 0:
+        args.extend(["-T", "id", "-i", f"{after_id + 1},{after_id + limit}"])
+    elif after_id > 0:
+        args.extend(["-T", "id", "-i", f"{after_id + 1},999999999"])
     elif limit > 0:
-        args.extend(["-T", "last", "-i", str(limit)])
+        args.extend(["-T", "id", "-i", f"1,{limit}"])
     result = run_tdl(args, check=False)
     return result.returncode == 0
 
@@ -341,7 +343,7 @@ def _import_batch(conn, chat_ref, chat_info, chat_name, after_id=0, batch_limit=
             include_all=True,
             with_content=True, raw=True,
             after_id=after_id,
-            limit=batch_limit if after_id == 0 else 0,
+            limit=batch_limit,
         )
         if not success:
             print(f"[error] Failed to export chat: {chat_ref}", file=sys.stderr)
